@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BloodConnect - Online Blood Donation Finder</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+}
+
+.container{
+    width:90%;
+    max-width:800px;
+    margin:40px auto;
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+h1{
+    text-align:center;
+    color:#d62828;
+    margin-bottom:25px;
+}
+
+.home-buttons{
+    display:flex;
+    gap:15px;
+    justify-content:center;
+}
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:8px;
+    background:#d62828;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    background:#b71c1c;
+}
+
+.section{
+    display:none;
+    margin-top:25px;
+}
+
+input, select{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+.submit-btn{
+    width:100%;
+    margin-top:15px;
+}
+
+.card{
+    background:#f8f8f8;
+    padding:15px;
+    border-left:5px solid red;
+    margin-top:15px;
+    border-radius:5px;
+}
+
+.back-btn{
+    margin-top:15px;
+    background:#555;
+}
+
+.back-btn:hover{
+    background:#333;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🩸 BloodConnect</h1>
+
+<div id="home">
+
+    <div class="home-buttons">
+        <button onclick="showRegister()">Register Donor</button>
+        <button onclick="showSearch()">Find Donor</button>
+    </div>
+
+</div>
+
+<div id="registerSection" class="section">
+
+    <h2>Register Donor</h2>
+
+    <input type="text" id="name" placeholder="Donor Name">
+
+    <input type="text" id="phone" placeholder="Phone Number">
+
+    <input type="text" id="city" placeholder="City">
+
+    <select id="bloodGroup">
+        <option value="">Select Blood Group</option>
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+        <option>O+</option>
+        <option>O-</option>
+    </select>
+
+    <button class="submit-btn" onclick="registerDonor()">
+        Register
+    </button>
+
+    <button class="back-btn" onclick="goHome()">
+        Back
+    </button>
+
+</div>
+
+<div id="searchSection" class="section">
+
+    <h2>Find Donor</h2>
+
+    <select id="searchBlood">
+        <option value="">Select Blood Group</option>
+        <option>A+</option>
+        <option>A-</option>
+        <option>B+</option>
+        <option>B-</option>
+        <option>AB+</option>
+        <option>AB-</option>
+        <option>O+</option>
+        <option>O-</option>
+    </select>
+
+    <input type="text" id="searchCity" placeholder="Enter City">
+
+    <button class="submit-btn" onclick="searchDonors()">
+        Search
+    </button>
+
+    <div id="results"></div>
+
+    <button class="back-btn" onclick="goHome()">
+        Back
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+let donors = JSON.parse(localStorage.getItem("donors")) || [];
+
+function showRegister(){
+
+    document.getElementById("home").style.display="none";
+    document.getElementById("registerSection").style.display="block";
+    document.getElementById("searchSection").style.display="none";
+}
+
+function showSearch(){
+
+    document.getElementById("home").style.display="none";
+    document.getElementById("searchSection").style.display="block";
+    document.getElementById("registerSection").style.display="none";
+}
+
+function goHome(){
+
+    document.getElementById("home").style.display="block";
+    document.getElementById("registerSection").style.display="none";
+    document.getElementById("searchSection").style.display="none";
+}
+
+function registerDonor(){
+
+    let name = document.getElementById("name").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let city = document.getElementById("city").value.trim();
+    let blood = document.getElementById("bloodGroup").value;
+
+    if(name === "" || phone === "" || city === "" || blood === ""){
+
+        alert("Please fill all fields");
+        return;
+    }
+
+    donors.push({
+        name:name,
+        phone:phone,
+        city:city,
+        blood:blood
+    });
+
+    localStorage.setItem(
+        "donors",
+        JSON.stringify(donors)
+    );
+
+    alert("Donor Registered Successfully");
+
+    document.getElementById("name").value="";
+    document.getElementById("phone").value="";
+    document.getElementById("city").value="";
+    document.getElementById("bloodGroup").value="";
+}
+
+function searchDonors(){
+
+    let blood =
+        document.getElementById("searchBlood").value;
+
+    let city =
+        document.getElementById("searchCity")
+        .value
+        .toLowerCase();
+
+    let filtered = donors.filter(function(donor){
+
+        return donor.blood === blood &&
+               donor.city.toLowerCase().includes(city);
+    });
+
+    let output="";
+
+    if(filtered.length === 0){
+
+        output="<h3>No Donors Found</h3>";
+    }
+    else{
+
+        filtered.forEach(function(donor){
+
+            output += `
+                <div class="card">
+                    <h3>${donor.name}</h3>
+                    <p><b>Blood Group:</b> ${donor.blood}</p>
+                    <p><b>City:</b> ${donor.city}</p>
+                    <p><b>Phone:</b> ${donor.phone}</p>
+                </div>
+            `;
+        });
+    }
+
+    document.getElementById("results").innerHTML = output;
+}
+
+</script>
+
+</body>
+</html>
